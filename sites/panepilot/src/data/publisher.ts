@@ -21,7 +21,7 @@ export const PUBLISHER = {
  * The day either document last changed substantively, as an ISO day. Bump it in the same commit
  * as a change to either one: a policy whose date predates its own text is what a regulator notices.
  */
-export const LEGAL_EFFECTIVE_DATE = '2026-11-01';
+export const LEGAL_EFFECTIVE_DATE = '2026-12-24';
 
 /** "1 November 2026": the form both documents print. Formatted as UTC so the day doesn't shift. */
 export function formatLegalDate(isoDay: string): string {
