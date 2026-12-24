@@ -64,6 +64,23 @@ const mailto = `mailto:${PUBLISHER.privacyEmail}`;
           when and by whom it was signed out. The phone keeps a sign-in key; we store only a
           one-way fingerprint of it, which can&rsquo;t be turned back into the key.
         </LegalDefinition>
+        <LegalDefinition term="Notifications to your phone">
+          <div class="legal-stack">
+            <div>
+              If you let the PanePilot app send notifications to a phone, we keep the push token
+              that reaches the app on that phone, until the phone is signed out or someone else
+              signs in to the app on it. We also keep which notifications you have switched off,
+              and your quiet hours.
+            </div>
+            <div>
+              For each notification we keep who it was for, who made the change it tells of, what
+              kind it was, which job, quote, enquiry, task or invoice it was about, when it was
+              sent or why it wasn&rsquo;t, and which phones it went to. For a change to a job, we
+              also keep the job&rsquo;s days, times and status from before the change. We
+              don&rsquo;t keep the words of the notification.
+            </div>
+          </div>
+        </LegalDefinition>
         <LegalDefinition term="Your account in a business">
           Your role (owner or worker), your phone number if it was added, whether your account is
           active, and which business you belong to. For workers: your start date, any notes the
@@ -258,7 +275,14 @@ const mailto = `mailto:${PUBLISHER.privacyEmail}`;
         </LegalDefinition>
         <LegalDefinition term="Google">
           Handles the Google sign-in option and, if you connect it, your PanePilot calendar in
-          Google Calendar.
+          Google Calendar. It also delivers notifications to the PanePilot app on Android phones,
+          through its Firebase Cloud Messaging service.
+        </LegalDefinition>
+        <LegalDefinition term="Expo">
+          Passes notifications to the PanePilot app on to Google. Expo is a company in the United
+          States. It receives the phone&rsquo;s push token and the words of each notification. It
+          says it keeps the words only until it has passed them on, and that its staff may see them
+          while fixing a fault in the service.
         </LegalDefinition>
         <LegalDefinition term="Microsoft Outlook">
           If you connect it, holds your PanePilot calendar in your Outlook or Microsoft 365
@@ -315,6 +339,18 @@ const mailto = `mailto:${PUBLISHER.privacyEmail}`;
         remove PanePilot&rsquo;s access in your Microsoft account settings at any time.
       </p>
       <p>
+        A notification passes through Expo and then Google to reach your phone, and can show on
+        its lock screen. It can carry a customer&rsquo;s name, the address, and the job&rsquo;s
+        day and time. An owner&rsquo;s can also carry the start of what someone wrote in an
+        enquiry, the number and amount of a quote or an invoice, the titles of tasks, and a
+        worker&rsquo;s first name. We never put a property&rsquo;s notes or anyone&rsquo;s pay in
+        one. If your phone is off, Google holds the notification until it is back on, for up to
+        four weeks. You choose which notifications you get in the app, under Account, then
+        Notifications. Switching one off there stops us sending it, and so does signing out of the
+        app while the phone has signal. Turning notifications off in your phone&rsquo;s own
+        settings stops the phone showing them, but not us sending them.
+      </p>
+      <p>
         Beyond those, we disclose personal information only where the law requires it, or where it
         is necessary to investigate a serious security incident. If we are ever compelled to hand
         over a business&rsquo;s data, we will tell that business unless we are forbidden from
@@ -332,6 +368,9 @@ const mailto = `mailto:${PUBLISHER.privacyEmail}`;
         processed on their infrastructure outside Australia under their own terms. If you connect
         Google Calendar or an Outlook calendar, the visit details in your PanePilot calendar are
         held by Google or Microsoft, which may also be outside Australia.
+        Notifications pass through Expo and Google, so the details in them, such as a
+        customer&rsquo;s name and address, are sent outside Australia, including to the United
+        States.
       </p>
     </LegalSection>
 
@@ -345,8 +384,9 @@ const mailto = `mailto:${PUBLISHER.privacyEmail}`;
       <p>
         When a business leaves, we give it an export of its data and then delete the account
         within 90 days, except where we must keep something longer to meet a legal obligation.
-        Technical logs age out after a few weeks. The audit trail lasts as long as the account
-        does and cannot be edited in the meantime.
+        Technical logs age out after a few weeks. The record of each notification is deleted after
+        30 days. The audit trail lasts as long as the account does and cannot be edited in the
+        meantime.
       </p>
     </LegalSection>
 
