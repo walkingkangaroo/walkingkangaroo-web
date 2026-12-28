@@ -44,6 +44,12 @@ permissions:
   contents: read
   pull-requests: write
 
+# A newer push to a pull request, or closing it, cancels its older preview run. A production
+# deploy is never cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build_and_deploy:
     name: Build and deploy
@@ -51,7 +57,8 @@ jobs:
       github.event_name == 'push' ||
       (github.event.action != 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository)
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 10
     steps:
       - name: Check out
         uses: actions/checkout@v7
@@ -91,7 +98,8 @@ jobs:
       github.event_name == 'pull_request' &&
       github.event.action == 'closed' &&
       github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    timeout-minutes: 5
     steps:
       # Frees the pull request's preview slot (the Free plan allows 3).
       - name: Close preview

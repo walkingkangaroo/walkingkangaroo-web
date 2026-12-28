@@ -74,7 +74,7 @@ Template version in this project:
 7. **Write `docs/retros/<slug>.md`** from [retro-template.md](retro-template.md). One page.
 8. **Commit, push and open the pull request** `Retro: <milestone>`, with the page as its body.
 9. **File each proposal** in the tracker project **Process**:
-   `bash .claude/scripts/tracker.sh new --project Process --title "[<this project>] <proposal>" --body-file -`, with
+   `bash .claude/scripts/tracker.sh new --project Process --priority <1-4> --title "[<this project>] <proposal>" --body-file -`, with
    the evidence and the full URL of the retro's pull request. Then add each issue's ID to the page, commit and push again.
 10. **Report to Grant:** the three numbers that matter most, the proposals, and what each would
     change. The `SessionStart` hook removes the branch after he merges.

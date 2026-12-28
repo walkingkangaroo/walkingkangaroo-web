@@ -94,11 +94,11 @@ only this way, and none would have been found by a test.
 - **Keep the issue current as you go**, not batched at the end. Every phase change below says which
   status to set and what to comment.
 - **One issue per run.** If the issue is a parent with open sub-issues, list them and stop.
-- **Out-of-scope work becomes a new issue** (`tracker new`, in Backlog and the same milestone
+- **Out-of-scope work becomes a new issue** (`tracker new --priority <1-4>`, in Backlog and the same milestone
   where there is one), listed in the PR body by its ID. It never rides along in this PR.
 - **Process problems become a Process issue.** If this file, an agent definition or a script is
   wrong or missing something, file an issue in the tracker project **Process**
-  (`tracker new --project Process --title "[<this project>] <what is wrong>"`), and carry on with your best reading. Don't edit the skills,
+  (`tracker new --project Process --priority <1-4> --title "[<this project>] <what is wrong>"`), and carry on with your best reading. Don't edit the skills,
   agents or scripts that came from the template.
 - **Commit subjects start with the issue ID**, then an imperative subject in sentence case:
   `PP-12: Add fog radius tweak`. This is the same in every project. Messages end with the
@@ -125,10 +125,16 @@ reason in the plan comment. These two rows apply in every project:
   verify. Small issues go to `implementer` on `haiku` or `sonnet`, with a short brief. The one
   exception is a fix of a few lines with no new logic, where writing the brief would cost more
   than the change: do that directly, and still run the review loop.
-- **One subagent at a time, of any kind.** Grant's machine runs several sessions at once and
-  runs short of memory. Wait for one to finish before dispatching the next, background ones
-  included. `settings.json` caps this too, so a second dispatch fails with "Concurrent subagent
-  limit reached": wait, don't retry.
+- **Use as many subagents as the work needs, at the same time.** There is no fixed number. Work
+  that doesn't depend on other work starts together: dispatch those agents in one message. Work
+  that needs another agent's result waits for it. Don't split a piece just to have more agents.
+  - **Explore and research agents:** one per independent question.
+  - **Implementers:** one per piece of the issue, unless **the parallel rule** in the project
+    facts says otherwise. They share one working copy, so no two ever own the same file. If the
+    split isn't clean, run those pieces one after another.
+  - **Reviewers:** once every implementer has returned. One reads the whole diff; add more, each
+    with its own area, when the diff is too big for one to read closely.
+  - If a dispatch fails with "Concurrent subagent limit reached", wait for one to finish.
 - **Fix rounds go back to the same agent** via `SendMessage`, so it keeps its context.
 - If `implementer` or `reviewer` is missing from the agent list, tell Grant to restart the
   session (agent files only register at startup). Don't substitute a general-purpose agent.
@@ -141,6 +147,9 @@ The agent definition carries the standing rules, so the brief adds only:
   pasted verbatim, plus Grant's note if any.
 - **The working directory**, as an absolute path, when the project works in a worktree.
 - **The files it owns**, explicitly: "You may not touch anything else without reporting it."
+- **Who else is working**, when implementers run in parallel: each one's piece and files, and
+  which checks to run on its own piece, since the full green checks can fail on another's
+  unfinished code.
 - **What already exists** that it builds on, by name and file: "Extend this, don't rebuild it."
 - **What the next issue needs** from this one's design, so the seam is left open without being
   built.
@@ -214,13 +223,13 @@ Then check GitHub: `gh pr list --head <branch> --state all --json number,state,u
    refuses because someone else has claimed it or it is still blocked, stop and tell Grant.
 4. **Understand before planning.** Read the issue in full, `CLAUDE.md`, everything the project
    facts list under **Read before planning**, the decision records for its area, and the code it
-   touches. Use Explore agents one after another for anything broad.
+   touches. Use Explore agents in parallel for anything broad.
 5. **Sanity-check sizing.** If the real scope is far larger than the issue suggests, split it
-   into two implementer runs and two commits on the same branch, and tell Grant you split it and
-   why.
-6. **Plan.** Tasks, the agent and model for each with the reason, and the files each owns. Copy
-   in the issue's **Stop and ask Grant if** conditions verbatim, and say how you'll know if one
-   is hit. Post it on the issue: `tracker comment <ID> --title Plan --body-file -`, with the plan
+   into as many implementer runs as it needs, each its own commit on the same branch, and tell
+   Grant you split it and why.
+6. **Plan.** Tasks, the agent and model for each with the reason, the files each owns, and which
+   run at the same time. Copy in the issue's **Stop and ask Grant if** conditions verbatim, and
+   say how you'll know if one is hit. Post it on the issue: `tracker comment <ID> --title Plan --body-file -`, with the plan
    in a heredoc.
 7. **Decisions that aren't yours.** If the acceptance criteria need a decision only Grant, or
    whoever the project facts name, can make, build what doesn't depend on it and everything that
@@ -230,8 +239,8 @@ Then check GitHub: `gh pr list --head <branch> --state all --json number,state,u
 
 ## Phase: Build
 
-1. Dispatch `implementer` per the plan, in the background so Grant can interject.
-2. When it returns, `tracker set <ID> status="AI Review"`, dispatch `reviewer`, and run the review loop yourself
+1. Dispatch the implementers per the plan, in the background so Grant can interject.
+2. When every one has returned, `tracker set <ID> status="AI Review"`, dispatch `reviewer`, and run the review loop yourself
    while it works.
 
 ### Review loop: what "green" means
@@ -253,12 +262,13 @@ All of these, run by you in the working copy, not taken from a report. Never ski
    are updated in this PR wherever the change makes them untrue.
 7. **Name what local checks can't see.** Anything only Grant can check (a real device, a
    signed-in flow, how it feels) becomes a numbered step for the PR body.
-8. `reviewer` verdict is **GREEN**, or every finding is fixed or rebutted with a reason.
+8. Every `reviewer` verdict is **GREEN**, or every finding is fixed or rebutted with a reason.
 9. `git status` shows no stray files: no `_verify/`, and none of the ones the project facts
    list.
 
-If anything fails, send the fixes back to the implementer (same agent via `SendMessage`) and
-re-run the loop; re-review if the fix is more than a line or two. Record each round as one line,
+If anything fails, send each fix back to the implementer that owns the file (same agent via
+`SendMessage`) and re-run the loop; re-review if the fix is more than a line or two. Fixes sent
+out together are one round, however many agents they go to. Record each round as one line,
 `tracker log <ID> "Fix round 1: <what failed>"`, so `/retro` can count them. **At most two fix
 rounds.** After that, stop: `tracker comment` on the issue what's failing and why, leave the issue in AI
 Review, and ask Grant.
@@ -303,6 +313,12 @@ Review, and ask Grant.
      Grant wants it on for every PR. Let the app's CI monitor report back; don't poll CI yourself
      there.
    - Elsewhere, run `gh pr checks <number> --watch` in the background and wait for it.
+   - **CI red because the Actions budget is spent** (the jobs never started): run
+     `bash .claude/scripts/ci-runner.sh fallback <run-id>` first, for every failed run. It moves
+     the repo's CI to the project's local runner until next month and reruns the jobs; this is
+     not a fix round. Exit 2 means it wasn't a budget failure: carry on below. Exit 3 means the
+     project has no local runner: stop and tell Grant that CI can't run until the budget resets
+     or he raises it.
    - **CI red:** stay in AI Review, read the failing log (`gh run view <id> --log-failed`), fix,
      push, and wait again. This counts toward the two fix rounds.
 5. **CI green, or no CI → Human QA.** `tracker set <ID> status="Human QA" pr=<full PR URL>`,
@@ -375,7 +391,7 @@ deleted. Some of the cleanup may already have happened:
 4. **Milestone close-out**, if this was the milestone's last open issue:
    - Re-check the milestone's exit criteria line by line. Say which you verified by execution
      and which only by reading.
-   - File follow-up issues (`tracker new`) for anything real that was left out, with enough detail to act on
+   - File follow-up issues (`tracker new --priority <1-4>`) for anything real that was left out, with enough detail to act on
      without this conversation.
    - Confirm every divergence from the spec was written into the spec, with the reasoning.
    - Do the close-out extras the project facts list.
