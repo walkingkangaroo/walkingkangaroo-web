@@ -5,7 +5,8 @@
 # Needs, in this repo's settings:
 #   Secret   TRACKER_TOKEN  fine-grained token with Contents: read and write on the tracker repo
 #   Variable TRACKER_REPO   owner/name of the tracker repo
-# Uses no third-party actions.
+# Uses no third-party actions. Runs on GitHub-hosted runners unless .claude/scripts/ci-runner.sh
+# has moved this repo's CI to its local runner (the CI_RUNS_ON variable).
 name: Tracker - Done on merge
 
 on:
@@ -17,7 +18,7 @@ permissions: {}
 jobs:
   done:
     if: github.event.pull_request.merged == true
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     steps:
       - name: Mark linked issues Done
         env:

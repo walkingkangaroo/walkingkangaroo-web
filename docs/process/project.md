@@ -59,13 +59,15 @@ Baseline: run these once before changing anything.
 
 ## Parallel rule
 
-One subagent at a time, in every project (see `/do`). One checkout, no worktrees: the repo is
-small.
+Parallel implementers only with disjoint files; otherwise one after another. Other agents run in
+parallel, as in `/do`. One checkout, no worktrees: the repo is small.
 
 ## CI
 
 Each site's Azure Static Web Apps workflow, the hub's included (0031, 0032), once it exists.
-Read a failure with `gh run view <id> --log-failed`.
+Read a failure with `gh run view <id> --log-failed`. Every job runs on GitHub-hosted runners, with
+`runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}`. No local runner. The workflows
+follow `.claude/rules/ci.md`, which keeps their Actions minutes down.
 
 ## Risky areas
 

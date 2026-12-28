@@ -98,11 +98,11 @@ fact, check it yourself: open the page, read the file, run the command.
    branch `shape/<slug>`.
 2. **The issue.** If you were given a Discovery issue, leave it in Discovery. If you were given a
    topic in words, create one with
-   `tracker new --title "Shape: <topic>" --status Discovery`, so the
+   `tracker new --title "Shape: <topic>" --status Discovery --priority 3`, so the
    queue has something to show.
 3. **Understand.** Read `CLAUDE.md`, the decision index, the spec or brief, and the code the
-   topic touches. Dispatch research one agent at a time, as in `/do`. Give each agent one
-   question and ask for sources.
+   topic touches. Dispatch research in parallel, with as many agents as there are separate
+   questions, as in `/do`. Give each agent one question and ask for sources.
 4. **Write `docs/research/<slug>.md`** from [research-template.md](research-template.md): what
    exists today, two to four options with their cost and risk, what can't be known without
    building, and the sources.
@@ -137,13 +137,15 @@ fact, check it yourself: open the page, read the file, run the command.
 4. **Revise the design.** Update the spec, the design doc and `CLAUDE.md` wherever the decisions
    change them. Instruction files keep only the decision and a link; how and why stays in the
    research and round files.
-5. **Write the issues** with `tracker new --title "..." --milestone "<milestone>" --body-file -`,
+5. **Write the issues** with `tracker new --title "..." --priority <1-4> --milestone "<milestone>" --body-file -`,
    in this project and the right milestone, in **Backlog** (the default) for now, from
    [issue-template.md](issue-template.md). It prints each new ID.
    - One issue is one pull request: a vertical slice that can be verified on its own.
    - Acceptance criteria are things that can be checked, with numbers where they exist.
    - Name the files each issue owns, and set the blocked-by relations between them
      (`--blocked-by <ID>,<ID>`, or `tracker set <ID> blocked_by=<ID>,<ID>` afterwards).
+   - Give each a priority (1 Urgent, 2 High, 3 Medium, 4 Low): what the milestone needs first is
+     higher, held-out and nice-to-have items are 4.
    - Give each a risk level: `high` if it touches the project's risky areas or is judged by feel,
      otherwise `low`.
    - If the original issue is itself the work, give it the brief instead of creating a

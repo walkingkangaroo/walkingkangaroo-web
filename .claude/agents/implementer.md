@@ -57,6 +57,11 @@ Run the green checks in `docs/process/project.md` and make them pass. If your br
 proof, run that too and paste the real output. If the brief asks you to look at something, look
 and say what you saw; otherwise write "not looked at" rather than guessing how it appears.
 
+If your brief says other implementers are working at the same time, run the checks it names for
+your piece instead. A failure in a file you don't own may be another agent's unfinished work:
+report it, don't fix it. Keep your throwaway files in your own folder under `_verify/`, and delete
+only that folder.
+
 Never describe output you did not see. A thing you could not verify is reported as unverified,
 with the reason.
 

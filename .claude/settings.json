@@ -1,9 +1,6 @@
 {
   "model": "opus",
   "effortLevel": "high",
-  "env": {
-    "CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS": "1"
-  },
   "permissions": {
     "allow": [
       "Bash(git *)",
@@ -35,6 +32,12 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/scripts/cleanup-merged-branches.sh\" 2>/dev/null || true",
             "timeout": 60,
             "statusMessage": "Cleaning up merged branches"
+          },
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/scripts/ci-runner.sh\" monthly 2>/dev/null || true",
+            "timeout": 30,
+            "statusMessage": "Checking where CI runs"
           }
         ]
       }

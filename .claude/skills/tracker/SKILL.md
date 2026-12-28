@@ -33,7 +33,7 @@ This file comes from `process-template` and is the same in every project. Never 
 | Longer note (a plan, a summary) | `tracker comment <ID> --title Plan --body-file -` with the text in a heredoc |
 | Change fields | `tracker set <ID> status="AI Review" pr=https://github.com/...` |
 | Add or remove a label | `tracker label <ID> "+Needs Grant"`, `tracker label <ID> "-Needs Grant"` |
-| File a new issue | `tracker new --title "..." --milestone 13 --blocked-by <ID>,<ID> --labels risk-high --body-file -` (prints the new ID) |
+| File a new issue | `tracker new --title "..." --priority 3 --milestone 13 --blocked-by <ID>,<ID> --labels risk-high --body-file -` (prints the new ID) |
 | Move an issue to another milestone | `tracker set <ID> milestone=14` (or `milestone=none`) |
 | Rename an issue | `tracker set <ID> title="..."` |
 | Status changes with times, for a retro | `tracker history <ID> --json` |
@@ -94,7 +94,10 @@ issue its body says `Fixes`. A `Part of <ID>` line closes nothing.
 - Before filing, check `tracker list --all` for one on the same thing.
 - `/shape` writes full briefs from its issue template. Anything smaller still gets a short
   description and a `## Done when` list.
-- Priority: 1 Urgent, 2 High, 3 Medium, 4 Low, 0 None.
+- Every issue gets a priority: `new` refuses one without `--priority 1-4`, and `set` won't clear
+  it. 1 Urgent (breaks something people use now), 2 High (do next), 3 Medium (normal work), 4 Low
+  (nice to have). Pick from what the issue is for; when unsure, 3. The board shows it so Grant
+  can see at a glance what to work on next.
 - Turning an inbox note into an issue: `tracker new`, then ask Grant to delete the note. Inbox
   notes are his.
 
